@@ -1,0 +1,72 @@
+import net from "net";
+import tls from "tls";
+import https from "https";
+
+export async function probeTcp(ip: string, port: number, timeout: number): Promise<{ success: boolean, latency: number }> {
+    const start = Date.now();
+    return new Promise((resolve) => {
+        const socket = new net.Socket();
+        socket.setTimeout(timeout);
+        socket.on("connect", () => {
+            const latency = Date.now() - start;
+            socket.destroy();
+            resolve({ success: true, latency });
+        });
+        socket.on("timeout", () => {
+            socket.destroy();
+            resolve({ success: false, latency: timeout });
+        });
+        socket.on("error", () => {
+            socket.destroy();
+            resolve({ success: false, latency: timeout });
+        });
+        socket.connect(port, ip);
+    });
+}
+
+export async function probeTls(ip: string, port: number, timeout: number, sni: string): Promise<{ success: boolean, latency: number }> {
+    const start = Date.now();
+    return new Promise((resolve) => {
+        const socket = tls.connect(port, ip, {
+            servername: sni,
+            rejectUnauthorized: false,
+            timeout: timeout
+        }, () => {
+            const latency = Date.now() - start;
+            socket.destroy();
+            resolve({ success: true, latency });
+        });
+        socket.on("timeout", () => {
+            socket.destroy();
+            resolve({ success: false, latency: timeout });
+        });
+        socket.on("error", () => {
+            socket.destroy();
+            resolve({ success: false, latency: timeout });
+        });
+    });
+}
+
+export async function probeHttp(ip: string, port: number, timeout: number, sni: string): Promise<{ success: boolean, latency: number, colo?: string }> {
+    const start = Date.now();
+    return new Promise((resolve) => {
+        const req = https.request(`https://${ip}/cdn-cgi/trace`, {
+            method: "GET",
+            port: port,
+            servername: sni,
+            rejectUnauthorized: false,
+            timeout: timeout,
+        }, (res) => {
+            let data = "";
+            res.on("data", (chunk) => data += chunk);
+            res.on("end", () => {
+                const latency = Date.now() - start;
+                const colo = data.match(/colo=([A-Z]+)/)?.[1];
+                resolve({ success: res.statusCode === 200, latency, colo });
+            });
+        });
+        req.on("timeout", () => { req.destroy(); resolve({ success: false, latency: timeout }); });
+        req.on("error", () => { req.destroy(); resolve({ success: false, latency: timeout }); });
+        req.end();
+    });
+}

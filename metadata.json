@@ -1,0 +1,55 @@
+import pLimit from "p-limit";
+import { probeTcp, probeTls, probeHttp } from "./prober";
+import { getRandomIp } from "./cidr";
+
+export interface ScanResult {
+    ip: string;
+    success: boolean;
+    latency: number;
+    colo?: string;
+}
+
+export async function runScan(
+    concurrency: number, 
+    total: number, 
+    timeout: number, 
+    sniList: string[], 
+    ips?: string[],
+    onResult?: (res: ScanResult) => void
+): Promise<ScanResult[]> {
+    const limit = pLimit(concurrency);
+    const tasks = [];
+    const seenIps = new Set<string>();
+
+    const targetIps = ips ? ips.slice(0, total) : [];
+    const numToScan = ips ? targetIps.length : total;
+
+    for (let i = 0; i < numToScan; i++) {
+        tasks.push(limit(async () => {
+            let ip: string;
+            if (ips) {
+                ip = targetIps[i];
+            } else {
+                ip = getRandomIp();
+                while (seenIps.has(ip)) {
+                    ip = getRandomIp();
+                }
+                seenIps.add(ip);
+            }
+            
+            const sni = sniList[Math.floor(Math.random() * sniList.length)];
+            
+            let res: ScanResult;
+            try {
+                const httpRes = await probeHttp(ip, 443, timeout, sni);
+                res = { ...httpRes, ip };
+            } catch (e) {
+                res = { ip, success: false, latency: timeout };
+            }
+            if (onResult) onResult(res);
+            return res;
+        }));
+    }
+
+    return await Promise.all(tasks);
+}

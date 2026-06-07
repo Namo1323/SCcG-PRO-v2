@@ -1,0 +1,57 @@
+import React from 'react';
+
+export function Logo() {
+  return (
+    <div className="relative mx-auto w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center select-none overflow-hidden rounded-[2rem] bg-slate-950 border border-amber-600/30 shadow-[0_0_40px_rgba(217,119,6,0.25)] mb-6 group">
+      
+      {/* Ambient background glow */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(217,119,6,0.3),transparent_70%)]"></div>
+      
+      {/* Letters container */}
+      <div className="relative flex items-center justify-center w-full h-full z-10 transition-transform duration-700 group-hover:scale-105">
+        
+        {/* Left R (Reversed) */}
+        <div style={{ transform: 'scaleX(-1)' }} className="z-10 -mr-3 sm:-mr-4 mt-1 sm:mt-2">
+          <span 
+            className="block font-serif text-[4.5rem] sm:text-[5.5rem] leading-none font-black text-amber-500" 
+            style={{ 
+              WebkitTextFillColor: 'transparent',
+              WebkitBackgroundClip: 'text',
+              backgroundImage: 'linear-gradient(135deg, #b45309 0%, #fde047 50%, #b45309 100%)',
+              WebkitTextStroke: '1px rgba(253, 230, 138, 0.4)'
+            }}
+          >
+            R
+          </span>
+        </div>
+
+        {/* Right R (Normal) */}
+        <div className="z-20 -ml-3 sm:-ml-4 -mt-1 sm:-mt-2">
+          <span 
+            className="block font-serif text-[4.5rem] sm:text-[5.5rem] leading-none font-black text-amber-400 drop-shadow-xl"
+            style={{ 
+              WebkitTextFillColor: 'transparent',
+              WebkitBackgroundClip: 'text',
+              backgroundImage: 'linear-gradient(225deg, #d97706 0%, #fef08a 50%, #92400e 100%)',
+              WebkitTextStroke: '2px rgba(253, 230, 138, 0.6)'
+            }}
+          >
+            R
+          </span>
+        </div>
+        
+      </div>
+      
+      {/* Inner shadow for depth */}
+      <div className="absolute inset-0 shadow-[inset_0_0_30px_rgba(0,0,0,0.8)] pointer-events-none rounded-[2rem]"></div>
+      
+      {/* Golden sweeping flare / Shimmer */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-[2rem] z-30">
+        <div className="absolute top-0 bottom-0 w-24 bg-gradient-to-r from-transparent via-amber-200/50 to-transparent -skew-x-12 animate-sweep"></div>
+      </div>
+
+      {/* Top highlight glare */}
+      <div className="absolute top-0 left-1/4 right-1/4 h-[2px] bg-gradient-to-r from-transparent via-amber-400/60 to-transparent z-20"></div>
+    </div>
+  );
+}
